@@ -30,6 +30,26 @@ class GeminiAPIError(Exception):
 
 # Given: LangSmith records each call as an AI step, with its model, tokens and cost.
 # It reads the token counts from the "usage_metadata" in the dict you return.
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+def _call_gemini_with_retry(message_text: str, system_instruction: str):
+    """Helper function that makes the actual Gemini API call with retry logic.
+    
+    This function is decorated with @retry, so tenacity will automatically retry it
+    up to 3 times with exponential backoff (1-4 seconds) if any exception occurs.
+    """
+    # Create the Gemini client with the API key from environment
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    
+    # Call the Gemini API with the message and system instruction
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=message_text,
+        config=types.GenerateContentConfig(system_instruction=system_instruction)
+    )
+    
+    return response
+
+
 @traceable(run_type="llm", name="gemini_call",
            metadata={"ls_provider": "google_genai", "ls_model_name": MODEL_NAME})
 def call_gemini(message_text: str, system_instruction: str) -> dict:
@@ -49,4 +69,44 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Record the start time to measure total duration including retries
+    start_time = time.time()
+    
+    try:
+        # Call the helper function which has retry logic
+        response = _call_gemini_with_retry(message_text, system_instruction)
+        
+        # Extract the reply text (empty string if missing)
+        reply_text = getattr(response, "text", "")
+        
+        # Extract token counts from usage_metadata, defaulting to 0 if any field is missing
+        usage = response.usage_metadata
+        input_tokens = getattr(usage, "prompt_token_count", 0)
+        output_tokens = getattr(usage, "candidates_token_count", 0)
+        total_tokens = getattr(usage, "total_token_count", 0)
+        
+        # Build the usage_metadata dict with the token counts
+        usage_metadata = {
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens
+        }
+        
+        # Calculate how long the entire call took (including retries)
+        duration = time.time() - start_time
+        
+        # Return the dict with reply, token counts, and duration
+        return {
+            "reply": reply_text,
+            "usage_metadata": usage_metadata,
+            "duration": duration
+        }
+        
+    except Exception as e:
+        # After 3 failed attempts, raise GeminiAPIError with the last error message
+        # Extract the underlying error message if this is a RetryError
+        error_msg = str(e)
+        if hasattr(e, "last_attempt") and e.last_attempt.exception():
+            error_msg = str(e.last_attempt.exception())
+        
+        raise GeminiAPIError(f"Gemini API failed after 3 attempts: {error_msg}")

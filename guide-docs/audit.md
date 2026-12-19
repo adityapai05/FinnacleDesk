@@ -108,3 +108,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Done:** Module 2 complete: RAG over the handbook. The desk searches the Finance handbook, gives relevant passages to Gemini as context, and shows as sources only the rule IDs that the search actually found. Three functions filled: `split_into_rules()` (12 rules from the handbook), `search()` (TOP_K closest passages by cosine similarity, scored 0 to 1), and `found_rule_ids()` (filters reply's citations to only real rule IDs). All tests pass, index builds with 12 rules, CLI tests confirm FIN-001 cited for meal question and FIN-099 never shown as a source, all checks pass.
 **Decision:** Awaiting commit approval.
 
+## Finish, 2026-12-18T10:55:34Z
+**Student said:** "Module 2: answers from the handbook"
+**Done:** Committed with message "Module 2: answers from the handbook". Working tree clean.
+**Decision:** Module 2 complete.
+

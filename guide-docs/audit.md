@@ -118,3 +118,7 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 3b: the guard and the agent"."
 **Done:** Student ran the done checks and approved.
 **Decision:** Preparing Finish.
+
+(Updated timestamp: 2026-12-19T09:43:35Z)
+**Done:** Key check found nothing. Staged 8 files: agent.py, guard.py and guide-docs. Committed with the student's message.
+**Decision:** Module 3b complete.

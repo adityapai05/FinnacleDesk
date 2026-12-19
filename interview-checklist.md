@@ -37,7 +37,7 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2.
-3.
+3. Agent is not allowed to request another employees expense claims. It is enforced by not accepting input. The asker identity comes from the system and not the agent. If the asker's id is missing, then an empty list is returned.
 4.
 5.
 6.

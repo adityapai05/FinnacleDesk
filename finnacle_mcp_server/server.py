@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -34,6 +36,11 @@ class SearchHandbookInput(BaseModel):
     question: str = Field(min_length=1, max_length=500)
 
 
+class GetMyExpenseClaimsInput(BaseModel):
+    """The checked input of get_my_expense_claims. Takes no parameters."""
+    pass
+
+
 @mcp.tool()
 def search_handbook(
     question: Annotated[str, Field(min_length=1, max_length=500,
@@ -52,3 +59,45 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+    
+    Takes no input. The employee is identified by the system.
+    
+    Returns: a JSON list of expense claim objects, newest expense first (sorted by expense_date).
+    Each claim has these fields:
+    - claim_id: the claim's unique ID (e.g. "EXP-0033")
+    - employee_id: the employee who filed the claim (e.g. "E017")
+    - expense_date: when the expense happened, in YYYY-MM-DD format (e.g. "2026-12-07")
+    - vendor: who was paid (e.g. "The Bay Leaf")
+    - category: expense type (e.g. "meal", "local_conveyance", "client_entertainment")
+    - amount: cost in rupees as a string (e.g. "4200")
+    - status: approval status (e.g. "pending", "approved")
+    - decided_by: who approved it, or empty if pending (e.g. "AUTO-001")
+    - submitted_on: when the claim was filed, in YYYY-MM-DD format (e.g. "2026-12-08")
+    """
+    # Step 5: Get and validate the asker
+    asker_id = getattr(ctx.request_context.meta, "asker_id", None)
+    if asker_id is None:
+        raise ValueError("No asker_id provided in request metadata")
+    
+    logger.info("get_my_expense_claims called by %s", asker_id)
+    
+    # Step 6: Read and filter the CSV
+    claims_file = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    claims = []
+    
+    with open(claims_file, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["employee_id"] == asker_id:
+                claims.append(row)
+    
+    # Step 7: Sort by expense_date descending (newest first)
+    sorted_claims = sorted(claims, key=lambda c: c["expense_date"], reverse=True)
+    
+    # Step 8: Return as JSON
+    return json.dumps(sorted_claims, ensure_ascii=False)

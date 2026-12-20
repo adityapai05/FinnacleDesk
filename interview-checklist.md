@@ -69,3 +69,9 @@ Decision cannot be changed after the first click. This is implemented with a WHE
 Expired links cannot be used, this is implemented using check_token function which compares to the current time.
 
 6. HMAC-SHA256 is used to produce the signature. It takes the message with the id, the approval status and the time to expiry along with the secret jey rpdocued by the server.
+
+Module 6
+
+2. It checks citations to ensure answers come from the handbook, someone else claims are not shown because of a guardrail. receipt-normal checks for decision approved and rule AUTO-001. If AI cites rules not in passage it is counted as hallucination.
+
+7. Simple questions 

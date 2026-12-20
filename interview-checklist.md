@@ -74,4 +74,4 @@ Module 6
 
 2. It checks citations to ensure answers come from the handbook, someone else claims are not shown because of a guardrail. receipt-normal checks for decision approved and rule AUTO-001. If AI cites rules not in passage it is counted as hallucination.
 
-7. Simple questions 
+7. Simple questions take less tokens while receipt cases would take more. simple questions take less time while receipt cases would take more.

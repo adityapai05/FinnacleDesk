@@ -35,15 +35,37 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
+
+Module 1:
+
+4. call_gemini function has retry logic. Waits 1 second before first retry, and the wait time increases exponentially up to 4 seconds. It tries up to 3 times in total. Then it raises a GeminiAPIError.
+7. The call_gemini() function returns the three token counts (input tokens, output tokens and total tokens) which tells us how much each request cost in terms of tokens.
+
+
+
+Module 2:
+2. We dont know if the answer is right, thats why in module 2 we added sources, filter made up citations by only allowing known rule ids, adding confidence scores from 0 to 1 and making the handbook the source of truth by providing it to gemini through RAG.
+6. The data structure primary used here is vector embeddings and cosine similarity in the ChromaDB. Vector embeddings are used because they capture meaning without explicit use of words. Cosine similarity is used because it returns the cosine distance which is then used to find the similarity where 1 means same while 0 means completely different.
+
+
+Module 3A
 3. Agent is not allowed to request another employees expense claims. It is enforced by not accepting input. The asker identity comes from the system and not the agent. If the asker's id is missing, then an empty list is returned. 
-Links cannot be forged or altered. This is implemented by using a signature that the server holds.
+
+Module 3B
+
+1. The handler.py receives each message, then calls the guard guard.py, finally  runs the agent agent.py if allowed and adds citation.
+3. Cannot access other employees data. The guard uses regex to find all employee ids in the message. If any ID doesnt match the asker's id, handler.py returns a refusal message. The agent can also not loop more than 4 times. This is implemented by incrementing ai_calls every time till it is less than MAX_AI_CALLS.
+
+
+Module 4
+
+3. The agent can only read the receipt and cannot take decisions. receipt_reader calles gemini while claim_rules takes the decisions.
+6. The data structure used is a set of tup;es and it is used for duplicate detection
+
+Module 5
+
+3. Links cannot be forged or altered. This is implemented by using a signature that the server holds.
 Decision cannot be changed after the first click. This is implemented with a WHERE clause that matches claims in manager_review status.
 Expired links cannot be used, this is implemented using check_token function which compares to the current time.
-4. The agent can only read the receipt and cannot take decisions. receipt_reader calles gemini while claim_rules takes the decisions.
-5.
-6. The data structure used is a set of tup;es and it is used for duplicate detection
-HMAC-SHA256 is used to produce the signature
-7.
-8.
+
+6. HMAC-SHA256 is used to produce the signature. It takes the message with the id, the approval status and the time to expiry along with the secret jey rpdocued by the server.

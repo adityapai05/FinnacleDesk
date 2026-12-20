@@ -37,9 +37,13 @@ For each question, write two or three sentences in your own words, with one real
 
 1.
 2.
-3. Agent is not allowed to request another employees expense claims. It is enforced by not accepting input. The asker identity comes from the system and not the agent. If the asker's id is missing, then an empty list is returned.
+3. Agent is not allowed to request another employees expense claims. It is enforced by not accepting input. The asker identity comes from the system and not the agent. If the asker's id is missing, then an empty list is returned. 
+Links cannot be forged or altered. This is implemented by using a signature that the server holds.
+Decision cannot be changed after the first click. This is implemented with a WHERE clause that matches claims in manager_review status.
+Expired links cannot be used, this is implemented using check_token function which compares to the current time.
 4. The agent can only read the receipt and cannot take decisions. receipt_reader calles gemini while claim_rules takes the decisions.
 5.
 6. The data structure used is a set of tup;es and it is used for duplicate detection
+HMAC-SHA256 is used to produce the signature
 7.
 8.
